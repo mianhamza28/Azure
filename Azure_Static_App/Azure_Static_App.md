@@ -585,3 +585,124 @@ Wahan `src`, `public`, `package.json`, `index.html` dikhne chahiye. `node_module
 
 Output bhej do (ya GitHub repo ka screenshot). Phir Azure portal par Static Web App banayenge, wahan Output location `dist` rakhna hai.
 <img width="1252" height="564" alt="image" src="https://github.com/user-attachments/assets/8d195227-3bd5-494b-8b39-9eadf40510a7" />
+Repo ban gayi aur code push ho gaya:
+
+- `Created repository mianhamza28/my-react-app`
+- `Pushed commits to https://github.com/mianhamza28/my-react-app.git`
+- Branch `main` hai, `origin/main` se linked
+
+Browser mein `https://github.com/mianhamza28/my-react-app` khol kar ek baar dekh lo ke `src`, `public`, `package.json` nazar aa rahe hain aur `node_modules`/`dist` nahi hain.
+
+---
+
+## Ab Azure portal par Static Web App banao
+
+(Ye step apne PC ke browser mein hoga, VM par nahi.)
+
+### 1. Create shuru karo
+1. https://portal.azure.com par login karo
+2. Upar search bar mein **Static Web Apps** likho aur kholo
+3. **+ Create** par click karo
+
+### 2. Basics tab
+
+| Field | Value |
+|---|---|
+| Subscription | apni active subscription |
+| Resource Group | **Create new**, naam `rg-react-demo` |
+| Name | `my-react-app` |
+| Plan type | **Free** |
+| Region for Azure Functions API and staging environments | apne qareeb wala (e.g. West Europe ya East Asia). Ye sirf API/staging ke liye hai, tumhari site global serve hoti hai |
+
+### 3. Deployment details (isi tab mein neeche)
+
+1. Source: **GitHub**
+2. **Sign in with GitHub** par click karo aur authorize karo (Azure Static Web Apps ko repo access dena hota hai)
+3. Organization: `mianhamza28`
+4. Repository: `my-react-app`
+5. Branch: `main`
+
+### 4. Build Details
+
+| Field | Value |
+|---|---|
+| Build Presets | **React** |
+| App location | `/` |
+| Api location | **khali chhodo** |
+| Output location | **`dist`** |
+
+Preset **React** chunne par Output location khud `build` bhar sakta hai. **Usay zaroor `dist` mein badlo**, kyunke tumhara app Vite hai.
+
+### 5. Create karo
+**Review + create**, phir **Create**. Deployment complete hone par **Go to resource** par click karo.
+
+---
+
+## Uske baad kya hoga
+
+1. Azure tumhari GitHub repo mein khud ek workflow file add karega: `.github/workflows/azure-static-web-apps-<naam>.yml`, aur GitHub secret bhi set karega
+2. GitHub ke **Actions** tab mein build chalega (1 se 3 minute)
+3. Green tick aane par Azure portal ke **Overview** mein **URL** hoga (jaise `https://xyz.azurestaticapps.net`). Usay kholo
+
+VM par workflow file lene ke liye:
+```bash
+cd ~/projects/my-react-app
+git pull
+ls .github/workflows
+```
+
+---
+
+## Is step par possible errors
+
+- **Subscription ya "Microsoft.Web not registered" error**: Subscriptions, phir Resource providers, `Microsoft.Web` search karke **Register** karo, phir Create dobara.
+- **GitHub repo list mein nahi dikh rahi**: GitHub par Settings, phir Applications, phir Authorized OAuth Apps mein Azure Static Web Apps ko access do, ya portal mein dobara sign in karo.
+- **Actions mein build fail**: failed run kholo aur error ka text bhej do. Sab se aam wajah galat `output_location` hoti hai. Workflow file mein `output_location: "dist"` hona chahiye.
+- **Site khuli lekin blank/white page**: browser mein F12, phir Console dekho aur error bhej do.
+- **`/about` par refresh karne se 404**: tumhari `staticwebapp.config.json` `dist` mein pahunch chuki hai, to ye nahi aana chahiye.
+
+Jab Actions mein green tick aa jaye ya koi error aaye, to screenshot ya log bhej do. Phir hum live URL ko test karenge (Home, About, refresh test).
+<img width="1099" height="753" alt="image" src="https://github.com/user-attachments/assets/0e42cdf2-58a6-439c-81b1-65ca7ea7b977" />
+<img width="1051" height="721" alt="image" src="https://github.com/user-attachments/assets/ad25cdc3-969c-41b4-a3ee-46073de143da" />
+<img width="1101" height="757" alt="image" src="https://github.com/user-attachments/assets/b564af5d-e6d3-4415-b8b2-d4b6aca04db8" />
+<img width="1150" height="804" alt="image" src="https://github.com/user-attachments/assets/146ccd1e-7ffc-46a9-a3da-5b9f774319c4" />
+Ye screen bilkul sahi hai:
+
+| Field | Tumhari value | Sahi? |
+|---|---|---|
+| Build Presets | React (detected) | ✅ Azure ne repo se khud detect kiya |
+| App location | `/` | ✅ |
+| Api location | khali | ✅ |
+| Output location | `dist` | ✅ Vite ke liye yehi chahiye |
+
+## Ab kya karna hai
+
+**Option 1 (seedha):** **Review + create** par click karo.
+
+**Option 2 (pehle check):** **Next: Deployment configuration** par jao. Wahan **Deployment authorization policy** aata hai. Default **Deployment token** rakho, jo is setup ke liye sab se aasaan hai. Phir **Review + create** karo.
+
+## Optional: Preview workflow file
+
+**Preview workflow file** par click karke dekh sakte ho ke Azure kya file banayega. Usmein ye lines honi chahiye:
+
+```yaml
+app_location: "/"
+api_location: ""
+output_location: "dist"
+```
+
+## Review + create ke baad
+
+1. Summary page par checks "Validation passed" dikhayen to **Create** dabao
+2. Deployment complete hone ka intezar karo (1 se 2 minute), phir **Go to resource**
+3. GitHub ke **Actions** tab mein build chalega (1 se 3 minute)
+4. Green tick aane par Azure ke **Overview** mein **URL** hoga
+
+## Possible errors
+
+- **Validation failed: subscription / `Microsoft.Web` not registered**: Subscriptions, phir Resource providers, `Microsoft.Web` ko **Register** karo, phir Create dobara.
+- **Validation failed: GitHub ya repo ka masla**: Basics tab par wapas ja kar GitHub se dobara sign in karo.
+- **Actions mein build fail**: failed run ka error text bhej do.
+
+Create hone ke baad GitHub ke Actions tab ka screenshot ya Azure ka URL bhej do, phir hum live site test karenge (Home, About, aur `/about` par refresh).
+<img width="1500" height="645" alt="image" src="https://github.com/user-attachments/assets/bb664e8a-aafa-4eed-be2f-6c2dfd6920fa" />
