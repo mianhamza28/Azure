@@ -665,7 +665,6 @@ Jab Actions mein green tick aa jaye ya koi error aaye, to screenshot ya log bhej
 <img width="1099" height="753" alt="image" src="https://github.com/user-attachments/assets/0e42cdf2-58a6-439c-81b1-65ca7ea7b977" />
 <img width="1051" height="721" alt="image" src="https://github.com/user-attachments/assets/ad25cdc3-969c-41b4-a3ee-46073de143da" />
 <img width="1101" height="757" alt="image" src="https://github.com/user-attachments/assets/b564af5d-e6d3-4415-b8b2-d4b6aca04db8" />
-<img width="1150" height="804" alt="image" src="https://github.com/user-attachments/assets/146ccd1e-7ffc-46a9-a3da-5b9f774319c4" />
 Ye screen bilkul sahi hai:
 
 | Field | Tumhari value | Sahi? |
@@ -706,3 +705,53 @@ output_location: "dist"
 
 Create hone ke baad GitHub ke Actions tab ka screenshot ya Azure ka URL bhej do, phir hum live site test karenge (Home, About, aur `/about` par refresh).
 <img width="1500" height="645" alt="image" src="https://github.com/user-attachments/assets/bb664e8a-aafa-4eed-be2f-6c2dfd6920fa" />
+Azure ne Static Web App ka resource bana diya hai: **"Your deployment is complete"**, resource group `my-react-app_group`.
+
+**Ye sirf Azure ka resource hai, tumhari site abhi live nahi hui.** Site ka asli build aur deploy ab GitHub Actions karega, aur wo alag se chalta hai.
+
+## Step 1: Go to resource
+
+**Go to resource** par click karo. Overview page par ye cheezein dikhengi:
+- **URL**: `https://<random-naam>.azurestaticapps.net`
+- **Deployment history / GitHub Action runs** ka link
+
+Shuru mein URL kholne par Azure ka default "Your web app is live and waiting for your content" wala page dikh sakta hai. Ye normal hai, kyunke abhi build chal raha hai.
+
+## Step 2: GitHub Actions dekho
+
+Browser mein kholo: `https://github.com/mianhamza28/my-react-app/actions`
+
+Wahan ek workflow run hoga, naam jaisa `Add Azure Static Web Apps workflow file` ya `Azure Static Web Apps CI/CD`:
+
+- 🟡 **Peela circle**: build chal raha hai, 1 se 3 minute ruko
+- ✅ **Green tick**: deploy ho gaya
+- ❌ **Laal cross**: fail hua, us run par click karke error ka text bhej do
+
+## Step 3: Live site test karo
+
+Green tick aane ke baad (hard refresh `Ctrl + F5` karke):
+
+1. **Home** page: "My React App" aur button dikhna chahiye. Button dabao, count badhna chahiye
+2. **About** link par click karo: `/about` khulna chahiye
+3. **Refresh test**: `/about` par browser refresh karo (F5). 404 nahi aana chahiye
+4. Koi galat URL (jaise `/xyz`) kholo: "404 - Page not found" tumhari React app ka dikhna chahiye
+
+## Step 4: VM par workflow file lo
+
+```bash
+cd ~/projects/my-react-app
+git pull
+ls .github/workflows
+```
+
+Azure ne ye file tumhari repo mein khud commit ki hai, isliye `git pull` zaroori hai. Warna aglay `git push` par `rejected (fetch first)` error aayega.
+
+## Possible errors
+
+- **Actions tab mein koi run nahi dikh raha**: 1-2 minute ruko, phir refresh karo. Phir bhi na aaye to repo mein `.github/workflows/` folder check karo.
+- **Build fail: `Failed to find a default file in the app artifacts folder`**: `output_location` galat hai. Workflow file mein `output_location: "dist"` hona chahiye.
+- **Build fail: Node version / `npm ci` error**: failed run ka error text bhej do.
+- **Site khuli lekin blank page**: F12 dabao, phir Console dekho aur error bhej do.
+- **Azure ka default page hi dikhta raha**: Actions green hone ka intezar karo aur `Ctrl + F5` karo.
+
+Jab Actions ka result (green tick ya error) aur site ka URL mil jaye, to bhej do. Phir hum final check karenge aur aglay updates ka flow (`git push` se auto deploy) test karenge.
