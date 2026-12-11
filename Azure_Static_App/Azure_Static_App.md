@@ -755,3 +755,47 @@ Azure ne ye file tumhari repo mein khud commit ki hai, isliye `git pull` zaroori
 - **Azure ka default page hi dikhta raha**: Actions green hone ka intezar karo aur `Ctrl + F5` karo.
 
 Jab Actions ka result (green tick ya error) aur site ka URL mil jaye, to bhej do. Phir hum final check karenge aur aglay updates ka flow (`git push` se auto deploy) test karenge.
+
+<img width="1702" height="357" alt="image" src="https://github.com/user-attachments/assets/e7c60ba3-f9ab-4276-b5cb-a450ef90b6e3" />
+<img width="793" height="480" alt="image" src="https://github.com/user-attachments/assets/d22d6835-2603-45f9-a15f-2736511acef3" />
+🎉 Mubarak! Tumhari React app Azure Static Web Apps par **live** hai: `https://blue-ground-06ec76c10.6.azurestaticapps.net`
+
+Screenshot mein navbar, heading, text aur button sab sahi dikh rahe hain. Iska matlab GitHub Actions ka build bhi pass ho gaya.
+
+## Final checks (2 minute)
+
+1. **Button test**: "Clicked 0 times" par click karo, count badhna chahiye
+2. **About link**: **About** par click karo, `/about` page khulna chahiye
+3. **Refresh test (sab se zaroori)**: `/about` page par hi **F5** dabao. Page wapas khulna chahiye, 404 nahi aana chahiye. Agar yahan 404 aaye to `staticwebapp.config.json` ka masla hai, bata dena
+4. **Galat URL**: `.../xyz` kholo, "404 - Page not found" tumhari React app ka dikhna chahiye
+5. **GitHub Actions**: `https://github.com/mianhamza28/my-react-app/actions` mein green tick check kar lo
+
+## VM par Azure ki workflow file lo
+
+Azure ne GitHub repo mein khud ek file commit ki hai (`.github/workflows/...yml`). VM par ye abhi nahi hai. Agla push karne se pehle ye chalao, warna `rejected (fetch first)` error aayega:
+
+```bash
+cd ~/projects/my-react-app
+git pull
+ls .github/workflows
+```
+
+## Aage update kaise karna hai
+
+Code mein koi tabdeeli karo (e.g. `src/pages/Home.jsx` ka text), phir:
+
+```bash
+git add .
+git commit -m "update home text"
+git push
+```
+
+Push ke baad GitHub Actions khud build karke Azure par deploy kar dega. 1 se 3 minute baad `Ctrl + F5` karke dekho.
+
+## Optional: kuch kaam ki cheezein
+
+- **`VITE_APP_NAME`**: abhi heading "My React App" fallback se aa rahi hai. Badalni ho to GitHub repo mein Settings, phir Secrets and variables, phir Actions, phir **Variables** tab mein `VITE_APP_NAME` add karo. Saath hi workflow file ke build step mein `env:` ke andar `VITE_APP_NAME: ${{ vars.VITE_APP_NAME }}` bhi daalna hoga. React env variables build time par bake hote hain, isliye sirf Azure portal mein daalne se kaam nahi chalta.
+- **Custom domain**: Azure portal mein Static Web App, phir **Custom domains**, wahan se apna domain jod sakte ho (free SSL milta hai).
+- **VM par `gh` token**: ek baar login ho chuka hai, dobara karne ki zaroorat nahi. Bas `~/.config/gh/hosts.yml` kisi ke saath share na karna.
+
+Step 1 se 5 ke checks mein se kisi mein masla aaye (khaas kar refresh wala test), to bata do aur main wahin se fix bata dunga.
