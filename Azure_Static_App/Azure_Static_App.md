@@ -584,3 +584,4 @@ Wahan `src`, `public`, `package.json`, `index.html` dikhne chahiye. `node_module
 - **Push mein password maange**: `gh auth setup-git` chalao aur dobara push karo.
 
 Output bhej do (ya GitHub repo ka screenshot). Phir Azure portal par Static Web App banayenge, wahan Output location `dist` rakhna hai.
+<img width="1252" height="564" alt="image" src="https://github.com/user-attachments/assets/8d195227-3bd5-494b-8b39-9eadf40510a7" />
