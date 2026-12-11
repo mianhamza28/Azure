@@ -280,7 +280,8 @@ Aakhir mein `dist/` folder ban jana chahiye aur `built in ...` likha aana chahiy
 ls dist
 ```
 
-Yahan `index.html` aur `assets` dikhne chahiye. **Agar build yahan fail ho to Azure par bhi fail hoga**, to us case mein error mujhe bhej do.
+Yahan `index.html` aur `assets` dikhne chahiye. 
+**Agar build yahan fail ho to Azure par bhi fail hoga**, to us case mein error mujhe bhej do.
 
 ## Step 5: Git ka setup (VM par pehli baar)
 
@@ -438,7 +439,7 @@ gh repo create my-react-app --public --source=. --remote=origin --push
 Is command ke baad `git remote -v` aur browser mein `https://github.com/mianhamza28/my-react-app` check kar lena. Output bhej do, phir hum Azure portal wale step par jayenge.
 
 
-<img width="1071" height="673" alt="image" src="https://github.com/user-attachments/assets/0f041641-b413-4131-b430-2c0a752d5f27/>
+<img width="1071" height="673" alt="image" src="https://github.com/user-attachments/assets/0f041641-b413-4131-b430-2c0a752d5f27" />
 
 GitHub login ho gaya, VM ab tumhare account se connected hai. Ab VM ke terminal par wapas jao aur ye chalao.
 
