@@ -79,4 +79,507 @@ VM par kaam k
 
 arna hai to upar wala nvm tareeqa theek hai. Ek aur cheez yaad rakho: VM se GitHub par push ke liye `gh auth login` ya Personal Access Token chahiye hoga (password se push nahi hota).
 
-Jab Step C chala lo, to output bhej do (ya agla error), phir code files wale step par aage badhte hain.
+
+
+Screenshot ke mutabiq Vite ab sahi chal gaya. Project `/home/azureuser/projects/my-react-app` mein ban raha hai aur dependencies install ho rahi hain. Node upgrade kaam kar gaya.
+
+## Ab kya hoga
+
+Tumne "Install with npm and start now?" par **Yes** rakha hai, to install ke baad Vite dev server khud start ho jayega aur kuch aisa dikhega:
+
+```
+VITE v7.x  ready in 300 ms
+➜  Local:   http://localhost:5173/
+```
+
+**VM par ye server tumhare browser mein nahi khulega.** `localhost` VM ka apna hai, tumhare PC ka nahi. Iski zaroorat bhi nahi, kyunke asli deploy Azure Static Web Apps par hoga. Is liye:
+
+1. Jab server start ho jaye, **`Ctrl + C`** daba kar usay band kar do.
+2. Phir ye chalao:
+
+```bash
+cd ~/projects/my-react-app
+ls
+```
+
+Yahan `package.json`, `src`, `public`, `index.html` dikhna chahiye.
+
+## Pehle wala kachra (agar abhi tak saaf nahi kiya)
+
+Tumhara pichla `ls` ka output nahi aaya tha. Ye check kar lo:
+
+```bash
+ls -la ~/package.json ~/package-lock.json ~/node_modules
+```
+
+Agar ye files `/home/azureuser/` mein maujood hain aur unki date aaj ki hai, to ye us galat `npm install` ki bani hui hain aur delete karna safe hai:
+
+```bash
+rm -rf ~/node_modules ~/package.json ~/package-lock.json
+```
+
+Agar "No such file" aaye to kuch karne ki zaroorat nahi.
+
+## Agla step
+
+`~/projects/my-react-app` ke andar ye chalao:
+
+```bash
+npm install react-router-dom
+```
+
+Is baar Node 22 ki wajah se EBADENGINE warnings nahi aani chahiye. Phir main tumhe `src/` ki files banane ke commands ek saath de dunga (VM par editor mein paste karne ke bajaye seedha terminal se). `ls` aur `npm install react-router-dom` ka output bhej do to aage badhte hain.
+
+
+
+Project sahi ban gaya hai. Ab ye commands ek ek block mein chalao.
+
+## Step 1: Node version confirm karo
+
+```bash
+node -v
+```
+
+`v22.x.x` aana chahiye. Agar `v18` dikhe to pehle ye chalao:
+```bash
+nvm use 22
+```
+
+## Step 2: Router install karo
+
+```bash
+cd ~/projects/my-react-app
+npm install react-router-dom
+```
+
+Is baar EBADENGINE warning nahi aani chahiye.
+
+## Step 3: Files banao
+
+Ye poora block ek saath copy-paste kar sakte ho. Ye purani `src/App.jsx`, `src/main.jsx`, `src/App.css` aur `src/index.css` ko overwrite karega.
+
+```bash
+mkdir -p src/pages
+
+cat > src/main.jsx << 'EOF'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import App from "./App.jsx";
+import "./index.css";
+
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>
+);
+EOF
+
+cat > src/App.jsx << 'EOF'
+import { Routes, Route, Link } from "react-router-dom";
+import Home from "./pages/Home.jsx";
+import About from "./pages/About.jsx";
+import "./App.css";
+
+export default function App() {
+  return (
+    <div className="container">
+      <nav className="nav">
+        <Link to="/">Home</Link>
+        <Link to="/about">About</Link>
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="*" element={<h2>404 - Page not found</h2>} />
+      </Routes>
+    </div>
+  );
+}
+EOF
+
+cat > src/pages/Home.jsx << 'EOF'
+import { useState } from "react";
+
+export default function Home() {
+  const [count, setCount] = useState(0);
+  const appName = import.meta.env.VITE_APP_NAME || "My React App";
+
+  return (
+    <div>
+      <h1>{appName}</h1>
+      <p>Azure Static Web Apps par deploy ho gayi! 🚀</p>
+      <button onClick={() => setCount(count + 1)}>Clicked {count} times</button>
+    </div>
+  );
+}
+EOF
+
+cat > src/pages/About.jsx << 'EOF'
+export default function About() {
+  return (
+    <div>
+      <h1>About</h1>
+      <p>Ye page React Router se chal raha hai.</p>
+    </div>
+  );
+}
+EOF
+
+cat > src/App.css << 'EOF'
+.container {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 0 16px;
+  font-family: system-ui, sans-serif;
+}
+
+.nav {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+button {
+  padding: 8px 16px;
+  cursor: pointer;
+}
+EOF
+
+cat > src/index.css << 'EOF'
+body {
+  margin: 0;
+}
+EOF
+
+cat > public/staticwebapp.config.json << 'EOF'
+{
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/assets/*", "/*.{png,jpg,gif,svg,ico,css,js}"]
+  }
+}
+EOF
+
+npm pkg set engines.node=">=20"
+```
+
+## Step 4: Build test
+
+```bash
+npm run build
+```
+
+Aakhir mein `dist/` folder ban jana chahiye aur `built in ...` likha aana chahiye. Check:
+```bash
+ls dist
+```
+
+Yahan `index.html` aur `assets` dikhne chahiye. **Agar build yahan fail ho to Azure par bhi fail hoga**, to us case mein error mujhe bhej do.
+
+## Step 5: Git ka setup (VM par pehli baar)
+
+```bash
+git config --global user.name "Tumhara Naam"
+git config --global user.email "tumhari-github-email@example.com"
+
+git init
+git branch -M main
+git add .
+git commit -m "Initial commit"
+```
+
+Email wahi daalo jo GitHub account par hai, taake commits tumhare profile se link hon.
+
+Check karo ke `node_modules` aur `dist` track nahi ho rahe:
+```bash
+git status
+```
+Output mein "nothing to commit, working tree clean" aana chahiye.
+
+## Agla step
+
+Jab Step 4 (`npm run build` ka output) aur Step 5 (`git commit` ka output) bhej do, to hum **GitHub repo banane aur push karne** par jayenge. VM par uske liye `gh` (GitHub CLI) install karna ya Personal Access Token banana hoga. Wo main agle message mein step by step bata dunga.
+
+Build bilkul sahi hai. `staticwebapp.config.json` bhi `dist/` ke andar copy ho gayi hai, yaani Azure par routing 404 wala masla nahi aayega.
+
+## Step 1: Git commit (agar pehle nahi kiya)
+
+```bash
+git config --global user.name "Tumhara Naam"
+git config --global user.email "tumhari-github-email@example.com"
+
+git init
+git branch -M main
+git add .
+git commit -m "Initial commit"
+git status
+```
+
+Email wahi daalo jo GitHub account par hai. `git status` mein `nothing to commit, working tree clean` aana chahiye.
+
+## Step 2: GitHub CLI install karo
+
+```bash
+sudo apt update
+sudo apt install gh -y
+gh --version
+```
+
+Agar `gh` package na mile, to ye official method chalao:
+
+```bash
+(type -p wget >/dev/null || (sudo apt update && sudo apt-get install wget -y)) \
+&& sudo mkdir -p -m 755 /etc/apt/keyrings \
+&& out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+&& cat $out | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
+&& sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+&& echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+&& sudo apt update \
+&& sudo apt install gh -y
+```
+
+## Step 3: GitHub login (VM par browser nahi hota, isliye code wala tareeqa)
+
+```bash
+gh auth login
+```
+
+Ye options chuno:
+
+1. **GitHub.com**
+2. Protocol: **HTTPS**
+3. Authenticate Git with your GitHub credentials? **Yes**
+4. How would you like to authenticate? **Login with a web browser**
+
+Terminal ek **one-time code** dikhayega (jaise `ABCD-1234`). Phir:
+
+1. Apne **PC/phone ke browser** mein `https://github.com/login/device` kholo
+2. Wahi code daalo aur authorize karo
+3. VM par "Logged in as ..." likha aa jayega
+
+Check:
+```bash
+gh auth status
+```
+
+## Step 4: Repo banao aur push karo
+
+```bash
+cd ~/projects/my-react-app
+gh repo create my-react-app --public --source=. --remote=origin --push
+```
+
+Agar repo private rakhni ho, to `--public` ki jagah `--private` likho. Azure Static Web Apps dono ke saath kaam karta hai.
+
+Check karo:
+```bash
+git remote -v
+git log --oneline
+```
+
+Phir browser mein `https://github.com/<tumhara-username>/my-react-app` kholo. Files nazar aani chahiye, aur `node_modules`/`dist` nahi honi chahiye.
+
+## Is step par possible errors
+
+- **`gh: command not found`**: install nahi hua, to official method dobara chalao.
+- **`Name already exists on this account`**: is naam ki repo pehle se hai. Alag naam do (e.g. `my-react-app-azure`) ya purani delete karo.
+- **`nothing to commit` ya `no commits yet`**: Step 1 ka `git commit` nahi hua, usay dobara chalao.
+- **`gh auth login` ke baad bhi push mein password maange**: `gh auth setup-git` chalao aur dobara push karo.
+
+## Agla step
+
+Jab `git remote -v` aur GitHub par repo nazar aa jaye, to Azure portal wala step aayega (Static Web App create karna). Output ya error bhej do, aur agle message mein main portal ke har field ko tumhari repo ke mutabiq (Output location = `dist`) bata dunga.
+
+<img width="822" height="904" alt="image" src="https://github.com/user-attachments/assets/54c88a0d-97d8-49a2-8875-08a44af0c953" />
+Ye screen sahi hai, isay authorize kar sakte ho.
+
+## Ye request tumhari VM ki hai
+
+- **Boydton, IP 20.55.242.15** Azure ka datacenter hai, aur ye wahi VM hai jis par tum `gh auth login` chala rahe ho.
+- Waqt (16:59 PKT) bhi tumhari abhi ki command ke mutabiq hai.
+- Page par account `mianhamza28` likha hai, yaani sahi account hai.
+
+**Ek ehtiyat:** agar tumne khud `gh auth login` nahi chalayi hoti aur ye request achanak aati, to Cancel karna tha. Abhi ye tumhari apni request hai, to Authorize karo.
+
+## Authorize button abhi light green kyun hai
+
+GitHub kuch second ke liye button disabled rakhta hai. Ye normal hai. Do kaam karo:
+
+1. Page ko **neeche tak scroll** karo
+2. 2-3 second ruko, button gehra green ho jayega, phir **Authorize github** par click karo
+
+Shayad GitHub password ya 2FA code bhi maange. Wo daal do.
+
+## Uske baad VM par
+
+Terminal mein ye likha aana chahiye:
+```
+✓ Authentication complete.
+✓ Logged in as mianhamza28
+```
+
+Phir check karo:
+```bash
+gh auth status
+```
+
+Aur repo banao aur push karo:
+```bash
+cd ~/projects/my-react-app
+gh repo create my-react-app --public --source=. --remote=origin --push
+```
+
+Is command ke baad `git remote -v` aur browser mein `https://github.com/mianhamza28/my-react-app` check kar lena. Output bhej do, phir hum Azure portal wale step par jayenge.
+
+
+<img width="1071" height="673" alt="image" src="https://github.com/user-attachments/assets/0f041641-b413-4131-b430-2c0a752d5f27/>
+
+GitHub login ho gaya, VM ab tumhare account se connected hai. Ab VM ke terminal par wapas jao aur ye chalao.
+
+## Step 1: Login confirm karo
+
+```bash
+gh auth status
+```
+
+Output mein `Logged in to github.com account mianhamza28` aana chahiye.
+
+## Step 2: Commit check karo
+
+```bash
+cd ~/projects/my-react-app
+git log --oneline
+```
+
+Agar `Initial commit` dikhe to aage badho. Agar "does not have any commits yet" aaye, to pehle ye chalao:
+
+```bash
+git config --global user.name "Tumhara Naam"
+git config --global user.email "tumhari-github-email@example.com"
+git branch -M main
+git add .
+git commit -m "Initial commit"
+```
+
+## Step 3: Repo banao aur push karo
+
+```bash
+gh repo create my-react-app --public --source=. --remote=origin --push
+```
+
+Is se GitHub par repo ban jayegi, `origin` set ho jayega aur code push ho jayega. Private chahiye to `--public` ki jagah `--private` likho.
+
+## Step 4: Verify karo
+
+```bash
+git remote -v
+```
+
+Phir browser mein kholo: `https://github.com/mianhamza28/my-react-app`
+
+Wahan `src`, `public`, `package.json`, `index.html` dikhne chahiye. `node_modules` aur `dist` **nahi** dikhne chahiye.
+
+## Errors agar aayen
+
+- **`Name already exists on this account`**: is naam ki repo pehle se hai. Alag naam do (e.g. `my-react-app-azure`).
+- **`remote origin already exists`**: pehle `git remote remove origin` chalao, phir command dobara.
+- **Push mein password maange**: `gh auth setup-git` chalao aur push dobara karo.
+
+Jab repo GitHub par nazar aa jaye (ya koi error aaye), to output bhej do. Phir hum Azure portal par Static Web App banayenge, wahan Output location `dist` hoga.
+
+<img width="859" height="186" alt="image" src="https://github.com/user-attachments/assets/f507fac6-7f51-4832-9357-b99e30c09b38"/>
+
+Ye screenshot dikhata hai ke VM ka terminal abhi tak **Enter ka intezar** kar raha hai. Browser mein "device connected" aa gaya hai, lekin `gh` tab tak aage nahi badhta jab tak terminal mein Enter na dabao.
+
+## Kya karna hai
+
+1. VM wali terminal window mein jao
+2. **Enter** dabao
+
+VM par browser nahi hota, isliye ho sakta hai ke "Failed opening a web browser" jaisa message aaye. **Ye normal hai, ignore karo.** Phir ye likha aana chahiye:
+
+```
+✓ Authentication complete.
+✓ Logged in as mianhamza28
+```
+
+## Agar Enter dabane par error aaye
+
+Agar `expired_token` ya `device code expired` jaisa error aaye, to code ki 15 minute ki limit khatam ho chuki hai. Dobara chalao:
+
+```bash
+gh auth login
+```
+
+Same options chuno (GitHub.com, HTTPS, Yes, Login with a web browser). Is baar naya code aayega. **Pehle code copy karo, phir Enter dabao**, phir `https://github.com/login/device` par code daal kar authorize karo. Browser mein "Congratulations" aane ke baad terminal mein jaldi Enter dabao.
+
+## Phir verify karo
+
+```bash
+gh auth status
+```
+
+Jab `Logged in to github.com account mianhamza28` dikh jaye, to repo banao aur push karo:
+
+```bash
+cd ~/projects/my-react-app
+git log --oneline
+gh repo create my-react-app --public --source=. --remote=origin --push
+```
+
+Is ka output bhej do, phir Azure portal wale step par chalte hain.
+<img width="982" height="489" alt="image" src="https://github.com/user-attachments/assets/25bee007-5f1b-4077-a9bf-6ccb491d9daa" />
+
+
+Login successful: `✓ Logged in as mianhamza28`. Browser wale errors (`xdg-open ... not found`, `Failed opening a web browser`) normal hain, kyunke VM par browser nahi hota. Unhe ignore karo.
+
+Ek warning thi: `Authentication credentials saved in plain text`. VM par keyring nahi hota, isliye GitHub token `~/.config/gh/hosts.yml` mein save hota hai. Ye is setup mein normal hai. Bas is file ko kisi ke saath share mat karna aur kisi repo mein commit mat karna.
+
+## Ab repo banao aur push karo
+
+```bash
+cd ~/projects/my-react-app
+git log --oneline
+```
+
+Agar `Initial commit` dikhe, to ye chalao:
+
+```bash
+gh repo create my-react-app --public --source=. --remote=origin --push
+```
+
+Agar `git log` mein "does not have any commits yet" aaye, to pehle ye karo:
+
+```bash
+git config --global user.name "Tumhara Naam"
+git config --global user.email "tumhari-github-email@example.com"
+git branch -M main
+git add .
+git commit -m "Initial commit"
+```
+
+phir upar wali `gh repo create` command chalao.
+
+## Verify
+
+```bash
+git remote -v
+```
+
+Phir browser mein kholo: `https://github.com/mianhamza28/my-react-app`
+
+Wahan `src`, `public`, `package.json`, `index.html` dikhne chahiye. `node_modules` aur `dist` nahi dikhne chahiye.
+
+## Errors agar aayen
+
+- **`Name already exists on this account`**: alag naam do, jaise `my-react-app-azure`.
+- **`remote origin already exists`**: `git remote remove origin` chalao, phir `gh repo create` dobara.
+- **Push mein password maange**: `gh auth setup-git` chalao aur dobara push karo.
+
+Output bhej do (ya GitHub repo ka screenshot). Phir Azure portal par Static Web App banayenge, wahan Output location `dist` rakhna hai.
