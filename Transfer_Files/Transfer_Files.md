@@ -565,8 +565,8 @@ Transferring a file from Windows 11 to an Azure Linux VM with SCP comes down to 
 3. **Create the destination folder first**, because SCP will not do it for you.
 
 Once you understand these, copying files to any Linux server becomes quick and easy.
-# 1st Command  is used in in Linux For make Folder
-# 2nd is used in Windows or other OS
+## 1st Command  is used in in Linux For make Folder
+## 2nd is used in Windows or other OS
 
  ```bash
     ssh azureuser@20.55.242.15 "mkdir -p ~/psebbatch3"
