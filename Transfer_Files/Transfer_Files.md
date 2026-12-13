@@ -568,12 +568,7 @@ Once you understand these, copying files to any Linux server becomes quick and e
 ## 1st Command  is used in in Linux For make Folder
 ## 2nd is used in Windows or other OS
 
- ```bash
-    ssh azureuser@20.55.242.15 "mkdir -p ~/psebbatch3"
-     scp /c/Users/Humza/Downloads/great.txt azureuser@20.55.242.15:/home/azureuser/psebbatch3/
-
-  ```
-
+ 
 If this guide helped you, share it with someone who is starting their cloud journey. Questions are welcome in the comments. 🚀
 
 ---
