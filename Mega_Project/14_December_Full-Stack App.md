@@ -1,3 +1,7 @@
+https://github.com/mianhamza28/myapp-frontend
+https://github.com/mianhamza28/myapp-backend
+
+
 # Build and Deploy a Full-Stack App on Azure: React + Node.js + PostgreSQL (Docker), Static Web Apps, VM Image and Load Balancer
 
 *A complete, beginner-friendly, step-by-step guide with every command, every file, and every error I hit along the way (with fixes).*
